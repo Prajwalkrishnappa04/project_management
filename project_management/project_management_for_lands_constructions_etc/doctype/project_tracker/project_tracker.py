@@ -137,7 +137,11 @@ class ProjectTracker(Document):
 		)
 
 	def apply_to_task_instance(self):
-		"""Spec 5/6: append this entry's remark to the task and refresh progress."""
+		"""Spec 5/6: append this entry's remark to the task and refresh the counters.
+
+		The Status field on this entry belongs to the selected task alone. The project
+		moves only when somebody edits Project Status here, so closing a task no longer
+		drags the whole project with it."""
 		instance = frappe.get_doc("Project Task Instance", self.task_instance)
 		instance.sync_tracker_remark(
 			self.name,
@@ -149,8 +153,11 @@ class ProjectTracker(Document):
 			entry_datetime=now_datetime(),
 			entered_by=self.entered_by,
 		)
-		# An explicit Project Status on the entry overrides the progress-derived status.
-		frappe.get_doc("Project Execution", self.project).update_progress(status=self.project_status)
+
+		# Only a Project Status edited on this save is applied: a value left over from
+		# an earlier save must not overwrite a status changed on the project since.
+		project_status = self.project_status if self.has_value_changed("project_status") else None
+		frappe.get_doc("Project Execution", self.project).update_progress(status=project_status)
 
 	@frappe.whitelist()
 	def get_pipeline(self):

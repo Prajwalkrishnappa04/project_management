@@ -1,0 +1,47 @@
+{
+ "whatsapp_account": {
+  "doctype": "WhatsApp Account",
+  "account_name": "Sun Messenger",
+  "status": "Active",
+  "url": "https://graph.facebook.com",
+  "version": "v22.0",
+  "phone_id": "1538094522713901",
+  "app_id": "1510282267625687",
+  "business_id": "3088699584796876",
+  "is_default_incoming": 1,
+  "is_default_outgoing": 1,
+  "allow_auto_read_receipt": 1
+ },
+ "whatsapp_templates": [
+  {
+   "doctype": "WhatsApp Templates",
+   "name": "pm_task_reminder-en",
+   "template_name": "pm_task_reminder",
+   "actual_name": "pm_task_reminder",
+   "language": "en",
+   "language_code": "en",
+   "category": "UTILITY",
+   "status": "APPROVED",
+   "id": "1811864070068162",
+   "template": "Hello {{1}},\nPlease update the progress of your assigned task.\nProject: {{2}}\nTask: {{3}}\nLatest remarks: {{4}}\nLast updated: {{5}}\nDue date: {{6}}\nMessage: {{7}}\nKindly update the latest status and remarks.\nView: {{8}}\n\nThank you.",
+   "sample_values": "Ravi,Warehouse Build,Foundation Work,Slab poured,25 November,30/11/2026,Please prioritise,https://yoursite.com/app/project-execution/PE-0001",
+   "header_type": "",
+   "whatsapp_account": "Sun Messenger"
+  },
+  {
+   "doctype": "WhatsApp Templates",
+   "name": "pm_project_status_update-en",
+   "template_name": "pm_project_status_update",
+   "actual_name": "pm_project_status_update",
+   "language": "en",
+   "language_code": "en",
+   "category": "UTILITY",
+   "status": "APPROVED",
+   "id": "1620522329846004",
+   "template": "Project status update for {{1}}.\nStatus: {{2}}\nTotal tasks: {{3}} | Completed: {{4}} | In Progress: {{5}} | Open: {{6}}\nUpdated on: {{7}}\nReference link: {{8}}\nAutomated status notification.",
+   "sample_values": "Villa Construction - Tumkur,In Progress,11,1,1,9,1 December 2026,https://portal.sunenterprise.in/desk/project-execution/PM-PRJ-00016",
+   "header_type": "",
+   "whatsapp_account": "Sun Messenger"
+  }
+ ]
+}

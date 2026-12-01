@@ -1,0 +1,20 @@
+{
+ "app": "project_management",
+ "creation": "2026-10-24 20:30:00.000000",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon": "project",
+ "icon_type": "Link",
+ "idx": 2,
+ "label": "Project Management",
+ "link_to": "Project Management",
+ "link_type": "Workspace Sidebar",
+ "modified": "2026-10-24 20:30:00.000000",
+ "modified_by": "Administrator",
+ "name": "Project Management",
+ "owner": "Administrator",
+ "restrict_removal": 0,
+ "roles": [],
+ "standard": 1
+}

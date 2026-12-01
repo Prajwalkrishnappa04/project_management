@@ -51,7 +51,7 @@ def send_due_reminders():
 
 def dispatch_reminder(task_instance):
 	"""Send one reminder after re-checking the task's live state (spec 8.1)."""
-	from project_management.api import build_reminder_message
+	from project_management.api import build_reminder_message, build_reminder_template_params
 
 	task = frappe.get_doc("Project Task Instance", task_instance)
 
@@ -79,6 +79,10 @@ def dispatch_reminder(task_instance):
 		task.db_set("reminder_state", "Scheduled", update_modified=False)
 		return
 
+	settings = frappe.get_cached_doc("Project Management Settings")
+	reminder_template = settings.get("task_reminder_template") or None
+	reminder_params = build_reminder_template_params(task) if reminder_template else None
+
 	result = send_whatsapp_message(
 		message=build_reminder_message(task),
 		recipient_number=task.concern_person_mobile,
@@ -90,8 +94,9 @@ def dispatch_reminder(task_instance):
 		task_name=task.task_name,
 		# Spec 8.3: one send per task per due slot, even if the job is retried.
 		idempotency_key=f"auto::{task.name}::{due.strftime('%Y-%m-%d')}",
+		template=reminder_template,
+		template_params=reminder_params,
 	)
-
 	if result["delivery_status"] == "Sent":
 		task.mark_reminder_sent()
 	elif result["delivery_status"] == "Skipped":

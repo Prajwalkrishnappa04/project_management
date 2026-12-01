@@ -1,0 +1,163 @@
+{
+ "app": "project_management",
+ "charts": [],
+ "content": "[{\"id\":\"pmMastersCard\",\"type\":\"card\",\"data\":{\"card_name\":\"Masters\",\"col\":6}},{\"id\":\"pmTxnCard\",\"type\":\"card\",\"data\":{\"card_name\":\"Transactions\",\"col\":6}}]",
+ "creation": "2026-10-24 20:30:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "project",
+ "idx": 0,
+ "indicator_color": "blue",
+ "is_hidden": 0,
+ "label": "Project Management",
+ "link_type": "DocType",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Masters",
+   "link_count": 0,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Type of Work Masters",
+   "link_count": 0,
+   "link_to": "Type of Work Masters",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Task Master",
+   "link_count": 0,
+   "link_to": "Task Master",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Task Master",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Project Master Template",
+   "link_count": 0,
+   "link_to": "Project Master Template",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Project Management Settings",
+   "link_count": 0,
+   "link_to": "Project Management Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Transactions",
+   "link_count": 0,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "Project Master Template",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Project Tracker",
+   "link_count": 0,
+   "link_to": "Project Tracker",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Project Master Template",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Project Execution",
+   "link_count": 0,
+   "link_to": "Project Execution",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Project Execution",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Project Task Instance",
+   "link_count": 0,
+   "link_to": "Project Task Instance",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Project Task Instance",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "WhatsApp Reminder Log",
+   "link_count": 0,
+   "link_to": "WhatsApp Reminder Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-10-24 20:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Project Management for lands constructions etc",
+ "name": "Project Management",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": "",
+ "roles": [],
+ "sequence_id": 1.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Project Tracker",
+   "link_to": "Project Tracker",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Project Execution",
+   "link_to": "Project Execution",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Project Master Template",
+   "link_to": "Project Master Template",
+   "stats_filter": "[]",
+   "type": "DocType"
+  }
+ ],
+ "title": "Project Management",
+ "type": "Workspace"
+}

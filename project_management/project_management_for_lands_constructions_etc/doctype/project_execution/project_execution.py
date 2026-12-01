@@ -9,8 +9,8 @@ from frappe.utils import flt, nowdate
 from project_management.status import (
 	COMPLETED,
 	IN_PROGRESS,
-	MANUAL_PROJECT_STATUSES,
 	OPEN,
+	PROJECT_STATUSES,
 )
 
 
@@ -44,6 +44,13 @@ class ProjectExecution(Document):
 			instance.insert(ignore_permissions=True)
 
 	def update_progress(self, status=None):
+		"""Refresh the task counters. The project's own status is never derived here.
+
+		Task progress and project status are independent: closing a task says nothing
+		about whether the project is On Hold, Cancelled or finished. The status moves
+		only when somebody sets it — on this project, or through the Project Status
+		field of a Project Tracker entry, which passes it in as `status`.
+		"""
 		rows = frappe.get_all(
 			"Project Task Instance",
 			filters={"project_execution": self.name},
@@ -56,38 +63,21 @@ class ProjectExecution(Document):
 		open_tasks = total - completed - in_progress
 		due_dates = [r.due_date for r in rows if r.due_date]
 
-		self.db_set(
-			{
-				"total_tasks": total,
-				"completed_tasks": completed,
-				"in_progress_tasks": in_progress,
-				"open_tasks": open_tasks,
-				"progress_percent": flt(completed * 100.0 / total, 2) if total else 0,
-				"expected_end_date": max(due_dates) if due_dates else None,
-				"status": self.derive_status(total, completed, in_progress, status),
-			},
-			update_modified=False,
-		)
+		values = {
+			"total_tasks": total,
+			"completed_tasks": completed,
+			"in_progress_tasks": in_progress,
+			"open_tasks": open_tasks,
+			"progress_percent": flt(completed * 100.0 / total, 2) if total else 0,
+			"expected_end_date": max(due_dates) if due_dates else None,
+		}
 
-	def derive_status(self, total, completed, in_progress, status=None):
-		"""An explicit choice always wins. Otherwise the project mirrors its tasks:
-		every task done is Completed, any task under way is In Progress, and a project
-		whose tasks are all untouched is still Open.
-
-		A manual On Hold or Cancelled is never overridden by progress."""
 		if status:
-			return status
+			if status not in PROJECT_STATUSES:
+				frappe.throw(_("{0} is not a valid Project Status").format(frappe.bold(status)))
+			values["status"] = status
 
-		if self.status in MANUAL_PROJECT_STATUSES:
-			return self.status
-
-		if total and completed == total:
-			return COMPLETED
-
-		if in_progress or completed:
-			return IN_PROGRESS
-
-		return OPEN
+		self.db_set(values, update_modified=False)
 
 	@frappe.whitelist()
 	def get_pipeline(self):

@@ -604,16 +604,10 @@ table(
 			"`update_progress(status=None)`",
 			"Re-reads all task instances and writes `total_tasks`, `completed_tasks`, "
 			"`in_progress_tasks`, `open_tasks = total − completed − in progress`, `progress_percent` "
-			"(2 decimals), `expected_end_date = max(task due dates)` and the derived `status` in a "
-			"single `db_set` with `update_modified=False`, so refreshing counters does not look like "
-			"a user edit.",
-		],
-		[
-			"`derive_status(total, completed, in_progress, status)`",
-			"An explicit status always wins. Otherwise the project mirrors its tasks: all tasks "
-			"completed promotes to Completed, any task under way is In Progress, and a project whose "
-			"tasks are all untouched is still Open. A manual On Hold or Cancelled is never overridden "
-			"by progress.",
+			"(2 decimals) and `expected_end_date = max(task due dates)` in a single `db_set` with "
+			"`update_modified=False`, so refreshing counters does not look like a user edit. The "
+			"project's own `status` is never derived from task progress: it is written only when a "
+			"caller passes an explicit `status`, which is validated against the five project statuses.",
 		],
 		[
 			"`get_pipeline()` (whitelisted)",
@@ -784,8 +778,10 @@ table(
 		[
 			"`on_update` → `apply_to_task_instance`",
 			"Runs on insert and on every edit: appends the remark to the resolved task instance with a fresh "
-			"timestamp, then calls `Project Execution.update_progress(status=project_status)` so an explicit "
-			"Project Status on the entry overrides the progress-derived one.",
+			"timestamp, so the entry's `status` moves that task and nothing else. The live project is then "
+			"refreshed with `update_progress(status=…)`, passing the entry's `Project Status` only when that "
+			"field changed on this save — so the project's status moves when somebody edits it there, and a "
+			"stale value from an earlier save never overwrites a status changed on the project since.",
 		],
 		[
 			"`on_trash`",

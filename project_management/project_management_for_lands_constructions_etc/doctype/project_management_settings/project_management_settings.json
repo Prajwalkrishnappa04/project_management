@@ -12,6 +12,10 @@
   "allow_manual_reminder_for_completed",
   "reminder_send_hour",
   "public_base_url",
+  "section_whatsapp_templates",
+  "task_reminder_template",
+  "column_break_templates",
+  "project_status_template",
   "section_recipients",
   "status_recipients"
  ],
@@ -59,6 +63,29 @@
    "fieldtype": "Data",
    "label": "Public Base URL",
    "options": "URL"
+  },
+  {
+   "fieldname": "section_whatsapp_templates",
+   "fieldtype": "Section Break",
+   "label": "WhatsApp Templates"
+  },
+  {
+   "description": "Approved Meta WhatsApp template for automatic and manual task reminders (8 body parameters: recipient, project, task, latest remarks, last updated, due date, message, view URL). Required for messages outside the 24-hour customer service window.",
+   "fieldname": "task_reminder_template",
+   "fieldtype": "Link",
+   "label": "Task Reminder Template",
+   "options": "WhatsApp Templates"
+  },
+  {
+   "fieldname": "column_break_templates",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Approved Meta WhatsApp template for Admin Master project status summaries (8 body parameters: project, status, total, completed, in progress, open, latest update, view URL). Required outside the 24-hour window.",
+   "fieldname": "project_status_template",
+   "fieldtype": "Link",
+   "label": "Project Status Template",
+   "options": "WhatsApp Templates"
   },
   {
    "fieldname": "section_recipients",

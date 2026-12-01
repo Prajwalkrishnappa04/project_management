@@ -18,15 +18,13 @@ TASK_STATUSES = (OPEN, IN_PROGRESS, COMPLETED)
 PENDING_STATUSES = (OPEN, IN_PROGRESS)
 
 
-#: A project carries the same three phases as its tasks, plus the two manual
-#: interventions that progress must never override.
+#: A project carries the same three phases as its tasks, plus two states that only
+#: exist at project level. A project's status is always a deliberate choice: it is
+#: never derived from how far its tasks have got.
 ON_HOLD = "On Hold"
 CANCELLED = "Cancelled"
 
 PROJECT_STATUSES = (OPEN, IN_PROGRESS, COMPLETED, ON_HOLD, CANCELLED)
-
-#: Statuses a progress recalculation must leave alone: somebody set them by hand.
-MANUAL_PROJECT_STATUSES = (ON_HOLD, CANCELLED)
 
 
 def status_for_remark(status):

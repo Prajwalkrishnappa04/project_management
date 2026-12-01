@@ -253,6 +253,8 @@ def send_status_to_admin_master(project, document=None):
 	require_reminder_permission()
 
 	pipeline = get_project_pipeline(project)
+	latest_update = frappe.utils.format_datetime(now_datetime(), "d MMMM yyyy")
+	view_url = document_url(document) or document_url(("Project Execution", project))
 
 	lines = [
 		"PROJECT STATUS OVERVIEW",
@@ -260,8 +262,8 @@ def send_status_to_admin_master(project, document=None):
 		f"Project Status: {pipeline['project_status']}",
 		f"Total tasks: {pipeline['total']} | Completed: {pipeline['completed']}"
 		f" | In Progress: {pipeline['in_progress']} | Open: {pipeline['open']}",
-		f"Latest update: {frappe.utils.format_datetime(now_datetime(), 'd MMMM yyyy')}",
-		f"View: {document_url(document) or document_url(('Project Execution', project))}",
+		f"Latest update: {latest_update}",
+		f"View: {view_url}",
 	]
 	summary = "\n".join(lines)
 
@@ -271,6 +273,18 @@ def send_status_to_admin_master(project, document=None):
 		frappe.throw(
 			_("No Admin Master recipient configured. Add one in Project Management Settings.")
 		)
+
+	status_template = settings.get("project_status_template") or None
+	status_params = [
+		pipeline["project_title"],
+		pipeline["project_status"],
+		pipeline["total"],
+		pipeline["completed"],
+		pipeline["in_progress"],
+		pipeline["open"],
+		latest_update,
+		view_url,
+	]
 
 	results = []
 	for recipient in recipients:
@@ -283,6 +297,8 @@ def send_status_to_admin_master(project, document=None):
 				reminder_type="Status Summary",
 				project_execution=project,
 				idempotency_key=f"status::{project}::{recipient.get('number')}::{frappe.utils.now()}",
+				template=status_template,
+				template_params=status_params if status_template else None,
 			)
 		)
 
@@ -313,6 +329,11 @@ def send_manual_task_reminder(task_instance, message=None, document=None):
 	if link:
 		body = f"{body}\nView: {link}"
 
+	reminder_template = settings.get("task_reminder_template") or None
+	reminder_params = (
+		build_reminder_template_params(task, note=message, link=link) if reminder_template else None
+	)
+
 	result = send_whatsapp_message(
 		message=body,
 		recipient_number=task.concern_person_mobile,
@@ -323,11 +344,12 @@ def send_manual_task_reminder(task_instance, message=None, document=None):
 		task_instance=task.name,
 		task_name=task.task_name,
 		idempotency_key=f"manual::{task.name}::{frappe.utils.now()}",
+		template=reminder_template,
+		template_params=reminder_params,
 	)
 
 	# Spec 13: manual reminders do not reset the automatic reminder timer.
 	return result
-
 
 def build_reminder_message(task, note=None):
 	"""Spec 6.1: task reminder body — project, task, latest remark, due date.
@@ -366,3 +388,33 @@ def build_reminder_message(task, note=None):
 
 	lines.append("Kindly update the latest status and remarks.")
 	return "\n".join(lines)
+
+
+def build_reminder_template_params(task, note=None, link=None):
+	"""Ordered body parameters matching the pm_task_reminder WhatsApp template:
+	1: recipient, 2: project, 3: task, 4: latest remarks, 5: last updated,
+	6: due date, 7: message/note, 8: view URL.
+	"""
+	latest = frappe.db.get_value(
+		"Task Remarks History",
+		{"parent": task.name, "parenttype": "Project Task Instance"},
+		["remarks", "entry_datetime"],
+		order_by="entry_datetime desc",
+		as_dict=True,
+	)
+	project_title = (
+		frappe.db.get_value("Project Execution", task.project_execution, "project_title")
+		or task.project_execution
+	)
+	view_url = link or document_url(("Project Execution", task.project_execution)) or "-"
+
+	return [
+		task.concern_person_name or "Team",
+		project_title,
+		task.task_name,
+		latest.remarks if latest else "No update recorded yet.",
+		frappe.utils.format_datetime(latest.entry_datetime, "d MMMM") if latest else "-",
+		frappe.utils.format_date(task.due_date) if task.due_date else "Not set",
+		(note or "").strip() or "-",
+		view_url,
+	]

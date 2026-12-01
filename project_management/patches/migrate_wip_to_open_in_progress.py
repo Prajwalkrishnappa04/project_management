@@ -17,7 +17,7 @@ the task instances by `update_progress`.
 
 import frappe
 
-from project_management.status import IN_PROGRESS, OPEN
+from project_management.status import COMPLETED, IN_PROGRESS, OPEN
 
 
 def execute():
@@ -86,6 +86,10 @@ def migrate_projects():
 	`Active` had no equivalent: a project with no work done yet is Open and one with
 	work under way is In Progress, which only the task rows can tell apart. On Hold
 	and Cancelled were manual choices and are left alone.
+
+	This is the one place a project status is read off its tasks, because the old
+	`Active` carried no better information. From here on the status is only ever set
+	by hand, so `update_progress` is called purely for the counters.
 	"""
 	if not frappe.db.table_exists("Project Execution"):
 		return
@@ -93,12 +97,25 @@ def migrate_projects():
 	for name in frappe.get_all("Project Execution", pluck="name"):
 		project = frappe.get_doc("Project Execution", name)
 
-		# update_progress derives the status, but only if the stored one is not a
-		# manual override it must preserve. "Active" is neither manual nor valid now.
 		if project.status == "Active":
-			project.db_set("status", OPEN, update_modified=False)
+			project.db_set("status", status_from_tasks(name), update_modified=False)
 
 		project.update_progress()
 
 	if frappe.db.has_column("Project Execution", "wip_tasks"):
 		frappe.db.sql_ddl("ALTER TABLE `tabProject Execution` DROP COLUMN `wip_tasks`")
+
+
+def status_from_tasks(project):
+	"""The phase an `Active` project was really in, read off its task rows."""
+	statuses = frappe.get_all(
+		"Project Task Instance", filters={"project_execution": project}, pluck="current_status"
+	)
+
+	if statuses and all(s == COMPLETED for s in statuses):
+		return COMPLETED
+
+	if any(s in (IN_PROGRESS, COMPLETED) for s in statuses):
+		return IN_PROGRESS
+
+	return OPEN
